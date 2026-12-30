@@ -50,7 +50,7 @@ footer{padding:28px 20px 100px;text-align:center;color:var(--muted);background:v
 #confirm{color:var(--green);margin-top:10px}
 @media(max-width:760px){
 #menuButton{display:block}
-.links{display:none;position:absolute;top:100%;right:12px;flex-direction:column;gap:14px;padding:18px 28px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.links{display:none;max-height:75vh;overflow-y:auto;flex-wrap:nowrap;position:absolute;top:100%;right:12px;flex-direction:column;gap:14px;padding:18px 28px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .links.open{display:flex}
 }
 .tabla{overflow-x:auto;max-width:700px;margin:22px auto 8px}
@@ -83,6 +83,19 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </nav>
   <button id="menuButton" aria-label="Menú" aria-expanded="false">☰</button>
 </header>
+<script>
+// Menú en su propio script: funciona aunque falle otra parte de la página
+(() => {
+  const boton = document.getElementById('menuButton');
+  const lista = document.getElementById('links');
+  const menu = abrir => {
+    lista.classList.toggle('open', abrir);
+    boton.setAttribute('aria-expanded', abrir);
+  };
+  boton.addEventListener('click', () => menu(!lista.classList.contains('open')));
+  lista.addEventListener('click', () => menu(false));
+})();
+</script>
 
 <main>
 <section class="hero" id="inicio" style="text-align:left">
@@ -300,12 +313,4 @@ $('message').oninput = autoajustar;
 $('quoteForm').onsubmit = e => {
   e.preventDefault();
   const codigo = $('country').selectedOptions[0].dataset.code;
-  registros.unshift(`Solicitud de prueba registrada\nNombre: ${$('name').value}\nTeléfono: ${codigo} ${$('phone').value}\nServicio: ${$('service').value}\nConsumo: ${$('kwh').value} kWh (${$('periodo').value.toLowerCase()})\nMayor uso: ${$('uso').value}\nAparatos: ${$('equipos').value || 'Sin especificar'}\n\n${$('message').value}`);
-  guardar();
-  pintar();
-  $('confirm').textContent = '✓ Solicitud de prueba registrada. No se envió a ningún correo.';
-  $('confirm').hidden = false;
-  $('quoteForm').reset();
-  ajustarTelefono();
-  autoajustar();
-};
+  registros.unshift(`Solicitud d
